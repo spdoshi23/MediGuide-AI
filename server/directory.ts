@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, like, or, sql, count } from "drizzle-orm";
 import { facilities, listingReports, sourceRuns } from "../drizzle/schema";
 import { getDb } from "./db";
-import { inBengaluruUrban, postcodeConflicts, validLocality } from "./geo";
+import { inBengaluruUrban, postcodeConflicts, validLocality, findPlaces } from "./geo";
 
 /* ------------------------------------------------------------------ */
 /* Source registry: every source we evaluated and its real status.     */
@@ -274,4 +274,46 @@ export async function addReport(ip: string, input: { facilityId: string; reason:
   if (!f) throw new Error("Listing not found");
   rate.set(ip, [...hits, Date.now()]);
   await db.insert(listingReports).values({ facilityId: input.facilityId, reason: input.reason, details: input.details?.slice(0, 1000) });
+}
+
+/* ------------------------------------------------------------------ */
+/* Speciality search over OpenStreetMap practice/clinic listings.      */
+/* The speciality is the tag volunteers put on the PLACE. It never      */
+/* proves that a named individual practises there.                      */
+/* ------------------------------------------------------------------ */
+const SPEC_TAGS: Record<string, string[]> = {
+  "General Physician": ["general", "internal", "family"], Cardiology: ["cardio"], Dermatology: ["dermat"], Orthopaedics: ["orthop"],
+  Neurology: ["neuro"], Gastroenterology: ["gastro", "hepat"], ENT: ["otolaryn", "ent", "ear"], Paediatrics: ["paediatric", "pediatric"],
+  Gynaecology: ["gynae", "gyne", "obstet"], Pulmonology: ["pulmon", "chest"], Psychiatry: ["psychiat"], Ophthalmology: ["ophthal", "eye"],
+  Endocrinology: ["endocrin", "diabet"], Urology: ["urolog"], Dentistry: ["dent", "orthodont", "endodont"],
+};
+export async function doctorSearch(i: { speciality: string; locality?: string; limit?: number }) {
+  const db = await getDb();
+  const tags = SPEC_TAGS[i.speciality];
+  if (!db || !tags) return { items: [], total: 0, area: null as null | { name: string; radiusKm: number }, matchedBy: "none" as const };
+  const conds = [eq(facilities.active, true), or(eq(facilities.category, "clinic"), eq(facilities.category, "hospital"))!];
+  // match on the START of a semicolon-separated tag, so "ent" cannot match "dentist"
+  const tagConds = tags.map((t) => sql`CONCAT(";", LOWER(${facilities.speciality})) LIKE ${`%;${t}%`}`);
+  if (i.speciality === "Dentistry") tagConds.push(eq(facilities.subtype, "Dental clinic"));
+  conds.push(or(...tagConds)!);
+  let area: null | { name: string; radiusKm: number } = null;
+  const loc = i.locality?.trim();
+  let near: { lat: number; lng: number } | null = null;
+  if (loc) {
+    const hit = findPlaces(loc);
+    if (hit) { near = hit; area = { name: loc, radiusKm: 4 }; }
+    else { const t = `%${loc.replace(/[%_]/g, "")}%`; conds.push(or(like(facilities.addressFull, t), like(facilities.locality, t), like(facilities.name, t))!); }
+  }
+  if (near) {
+    const d = sql`(POW((${facilities.lat} - ${near.lat}) * 111.2, 2) + POW((${facilities.lng} - ${near.lng}) * 108.4, 2))`;
+    conds.push(sql`${d} <= 16`);
+    const where = and(...conds);
+    const [{ n }] = await db.select({ n: count() }).from(facilities).where(where);
+    const items = await db.select().from(facilities).where(where).orderBy(d).limit(i.limit ?? 30);
+    return { items, total: n, area, matchedBy: "place" as const };
+  }
+  const where = and(...conds);
+  const [{ n }] = await db.select({ n: count() }).from(facilities).where(where);
+  const items = await db.select().from(facilities).where(where).orderBy(sql`${facilities.phone} IS NULL`, facilities.name).limit(i.limit ?? 30);
+  return { items, total: n, area, matchedBy: loc ? ("text" as const) : ("none" as const) };
 }

@@ -44,3 +44,12 @@ export function validLocality(name: string | null | undefined, lat: number, lng:
   for (const c of cands) for (const [pl, pg] of places[c] ?? []) if (km(lat, lng, pl, pg) <= 6) return true;
   return false;
 }
+
+/** Centre of a named OpenStreetMap place inside Bengaluru Urban (exact name, else unique prefix), or null. */
+export function findPlaces(name: string): { lat: number; lng: number } | null {
+  const k = name.trim().toLowerCase();
+  let pts = places[k];
+  if (!pts) { const m = Object.keys(places).filter((x) => x.startsWith(k)); if (k.length >= 4 && m.length) pts = places[m.sort((a, b) => a.length - b.length)[0]]; }
+  if (!pts?.length) return null;
+  return { lat: pts[0][0], lng: pts[0][1] };
+}

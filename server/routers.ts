@@ -4,7 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { buildSummary, chatGuidance } from "./mediguide";
-import { addReport, facets, getByIds, refreshOsm, searchFacilities, sourceStatus } from "./directory";
+import { doctorSearch, addReport, facets, getByIds, refreshOsm, searchFacilities, sourceStatus } from "./directory";
 
 const Msgs = z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(60);
 
@@ -30,6 +30,7 @@ export const appRouter = router({
       page: z.number().int().min(0).max(500).default(0), pageSize: z.number().int().min(1).max(48).default(24),
       near: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(), mapMode: z.boolean().optional(),
     })).query(({ input }) => searchFacilities(input)),
+    doctorSearch: publicProcedure.input(z.object({ speciality: z.string().max(40), locality: z.string().max(80).optional() })).query(({ input }) => doctorSearch(input)),
     facets: publicProcedure.query(() => facets()),
     byIds: publicProcedure.input(z.object({ ids: z.array(z.string().max(64)).max(100) })).query(({ input }) => getByIds(input.ids)),
     status: publicProcedure.query(() => sourceStatus()),

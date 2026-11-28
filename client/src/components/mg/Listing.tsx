@@ -25,14 +25,14 @@ export function VerificationBadge({ status }: { status: string }) {
 }
 
 export { validCoords, directionsUrl, searchUrl, doctorSearchUrl, mapsLinkFor };
-export function DirectionsLink({ f }: { f: Facility }) {
+export function DirectionsLink({ f, label }: { f: { lat: number; lng: number; name: string }; label?: string }) {
   const m = mapsLinkFor(f);
   if (m.kind === "none") return null;
   const dir = m.kind === "directions";
   return (
     <div>
       <a href={m.href} target="_blank" rel="noopener noreferrer" data-testid={dir ? "directions-link" : "search-link"} className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold ${dir ? "bg-[#0f9d94] text-white hover:bg-[#0c857d]" : "border border-slate-300 text-[#0b1f44] hover:bg-slate-50"}`}>
-        <Navigation className="h-4 w-4" />{dir ? "Directions via Google Maps" : "Find on Google Maps"}<ExternalLink className="h-3 w-3" />
+        <Navigation className="h-4 w-4" />{dir ? (label ?? "Directions via Google Maps") : "Find on Google Maps"}<ExternalLink className="h-3 w-3" />
       </a>
       <p className="mt-1 text-[11px] leading-snug text-slate-500">{dir ? "Opens Google Maps (external) with this listing's exact coordinates." : "No coordinates in the source, so this is a Google Maps search by name and city, not a verified location."} MediGuide has not independently verified this facility, its current status, or whether it can provide the care you need. Not for emergencies: call 112.</p>
     </div>

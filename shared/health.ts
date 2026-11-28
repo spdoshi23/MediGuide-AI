@@ -56,3 +56,11 @@ export const SPECIALITY_INFO: Record<string, string> = {
   Urology: "Urinary tract and male reproductive system problems.",
   Dentistry: "Teeth, gums and mouth problems such as toothache or gum bleeding.",
 };
+
+/** Friendly names for the speciality selector. Values are SPECIALITIES. */
+export const SPECIALITY_ALIASES: Record<string, string> = {
+  "General Physician": "General physician", Cardiology: "Cardiologist", Dermatology: "Dermatologist", Orthopaedics: "Orthopaedic doctor",
+  Neurology: "Neurologist", Gastroenterology: "Gastroenterologist", ENT: "ENT specialist", Paediatrics: "Paediatrician",
+  Gynaecology: "Gynaecologist", Pulmonology: "Pulmonologist", Psychiatry: "Psychiatrist", Ophthalmology: "Eye doctor (ophthalmologist)",
+  Endocrinology: "Endocrinologist", Urology: "Urologist", Dentistry: "Dentist",
+};
