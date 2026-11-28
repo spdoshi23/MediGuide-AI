@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, inArray, like, or, sql, count } from "drizzle-orm";
 import { facilities, listingReports, sourceRuns } from "../drizzle/schema";
 import { getDb } from "./db";
+import { inBengaluruUrban, postcodeConflicts, validLocality } from "./geo";
 
 /* ------------------------------------------------------------------ */
 /* Source registry: every source we evaluated and its real status.     */
@@ -99,9 +100,12 @@ export function mapElement(e: OsmEl, fetchedAt: Date) {
   const lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
   const cls = classify(t);
   if (!name || lat === undefined || lng === undefined || !cls) return { skip: !name ? ("noname" as const) : ("other" as const) };
+  // Scope: coordinates must fall inside the Bengaluru Urban boundary; address text that contradicts it is excluded.
+  if (!inBengaluruUrban(lat, lng) || postcodeConflicts(t["addr:postcode"])) return { skip: "outside" as const };
   const street = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ") || null;
-  const locality = t["addr:suburb"] || t["addr:neighbourhood"] || t["addr:locality"] || null;
-  const addressFull = t["addr:full"] || [street, locality, t["addr:city"], t["addr:postcode"]].filter(Boolean).join(", ") || null;
+  const rawLocality = t["addr:suburb"] || t["addr:neighbourhood"] || t["addr:locality"] || null;
+  const locality = validLocality(rawLocality, lat, lng) ? rawLocality : null;
+  const addressFull = t["addr:full"] || [street, locality, /bengal|bangal|banglaor|bengal/i.test(t["addr:city"] ?? "") ? t["addr:city"] : null, t["addr:postcode"]].filter(Boolean).join(", ") || null;
   const phone = t.phone || t["contact:phone"] || t["contact:mobile"] || null;
   const website = t.website || t["contact:website"] || null;
   return {
