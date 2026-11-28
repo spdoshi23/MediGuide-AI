@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { buildSummary, chatGuidance } from "./mediguide";
+import { addReport, facets, getByIds, refreshOsm, searchFacilities, sourceStatus } from "./directory";
 
 const Msgs = z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(60);
 
@@ -21,6 +22,23 @@ export const appRouter = router({
     }),
   }),
 
+  directory: router({
+    search: publicProcedure.input(z.object({
+      q: z.string().max(100).optional(), category: z.enum(["hospital", "clinic", "diagnostic", "pharmacy"]).optional(),
+      locality: z.string().max(150).optional(), speciality: z.string().max(60).optional(),
+      hasPhone: z.boolean().optional(), hasHours: z.boolean().optional(), hasAddress: z.boolean().optional(),
+      page: z.number().int().min(0).max(500).default(0), pageSize: z.number().int().min(1).max(48).default(24),
+      near: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(), mapMode: z.boolean().optional(),
+    })).query(({ input }) => searchFacilities(input)),
+    facets: publicProcedure.query(() => facets()),
+    byIds: publicProcedure.input(z.object({ ids: z.array(z.string().max(64)).max(100) })).query(({ input }) => getByIds(input.ids)),
+    status: publicProcedure.query(() => sourceStatus()),
+    refresh: publicProcedure.mutation(() => refreshOsm("manual")),
+    report: publicProcedure.input(z.object({
+      facilityId: z.string().max(64), reason: z.enum(["wrong_phone", "wrong_address", "closed", "wrong_location", "wrong_category", "duplicate", "other"]),
+      details: z.string().max(1000).optional(),
+    })).mutation(async ({ input, ctx }) => { await addReport(ctx.req.ip || "unknown", input); return { ok: true }; }),
+  }),
   ai: router({
     chat: publicProcedure
       .input(z.object({ messages: Msgs, context: z.string().max(1500).default("") }))

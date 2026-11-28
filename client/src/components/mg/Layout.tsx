@@ -10,8 +10,8 @@ import { toast } from "sonner";
 export const NAV = [
   { href: "/", label: "Home", icon: Home },
   { href: "/assistant", label: "AI Assistant", icon: Bot },
-  { href: "/doctors", label: "Doctors", icon: Stethoscope },
-  { href: "/facilities", label: "Hospitals & Care", icon: Building2 },
+  { href: "/doctors", label: "Find a doctor", icon: Stethoscope },
+  { href: "/facilities", label: "Care directory", icon: Building2 },
   { href: "/emergency", label: "Emergency", icon: AlertTriangle },
   { href: "/summary", label: "Health Summary", icon: FileText },
   { href: "/my-health", label: "My Health", icon: UserRound },
@@ -36,14 +36,13 @@ export function DemoBadge({ className = "" }: { className?: string }) {
 }
 
 export function CitySelect() {
-  const { city, set } = useStore();
   return (
-    <Select value={city} onValueChange={(v) => { set({ city: v }); toast.success(`City changed to ${v}`); }}>
+    <Select value="Bengaluru" onValueChange={() => toast("Only Bengaluru has a live directory so far.")}>
       <SelectTrigger aria-label="Change city" className="h-9 w-[150px] gap-1 border-slate-200 bg-white text-sm font-medium">
         <MapPin className="h-4 w-4 text-[#0f9d94]" /><SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {CITIES.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}, {c.state}</SelectItem>)}
+        {CITIES.map((c) => <SelectItem key={c.name} value={c.name} disabled={c.name !== "Bengaluru"}>{c.name}{c.name !== "Bengaluru" ? " (not covered yet)" : ", Karnataka"}</SelectItem>)}
       </SelectContent>
     </Select>
   );
@@ -57,9 +56,15 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-white">
       <div className="no-print bg-[#0b1f44] px-3 py-1.5 text-center text-xs text-white/90">
         <AlertTriangle className="mr-1 inline h-3.5 w-3.5 text-amber-300" />
-        Hackathon MVP: listings are <b>DEMO DATA</b>. MediGuide AI gives guidance, not diagnosis. In an emergency call{" "}
+        Directory data is <b>community-sourced (OpenStreetMap) and not verified</b>. MediGuide AI gives guidance, not diagnosis. In an emergency call{" "}
         <a href="tel:112" className="font-bold underline">112</a>.
       </div>
+      {loc.startsWith("/demo") && (
+        <div role="alert" className="no-print sticky top-0 z-50 border-b-2 border-amber-500 bg-amber-100 px-3 py-2 text-center text-sm font-semibold text-amber-950">
+          DEMO MODE: every doctor, hospital, rating and slot on these pages is FICTIONAL. Nothing here is real, verified or bookable.{" "}
+          <Link href="/facilities" className="underline">Leave demo mode</Link>
+        </div>
+      )}
       <header className="no-print sticky top-0 z-40 border-b border-slate-200/70 glass">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
           <Link href="/" asChild><a aria-label="MediGuide AI home"><Logo /></a></Link>
@@ -110,13 +115,13 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Logo light />
-            <p className="mt-3 max-w-md text-sm text-white/60">AI-assisted healthcare navigation for India. Not a medical device, not a substitute for a doctor. Provider listings in this MVP are fictional demonstration data.</p>
+            <p className="mt-3 max-w-md text-sm text-white/60">AI-assisted healthcare navigation for India. Not a medical device, not a substitute for a doctor. Facility listings come from OpenStreetMap contributors (ODbL) and are not independently verified. No doctor listings, ratings or bookings are shown because no authorised source is connected.</p>
           </div>
           <div className="text-sm"><div className="mb-2 font-semibold text-white">Explore</div>
             <div className="grid gap-1.5">{NAV.slice(1).map((n) => <Link key={n.href} href={n.href} asChild><a className="hover:text-[#2dd4bf]">{n.label}</a></Link>)}</div></div>
           <div className="text-sm"><div className="mb-2 font-semibold text-white">Safety</div>
             <div className="grid gap-1.5"><Link href="/safety" asChild><a className="hover:text-[#2dd4bf]">Disclaimer & AI limits</a></Link>
-              <Link href="/integrations" asChild><a className="hover:text-[#2dd4bf]">Integration roadmap</a></Link>
+              <Link href="/integrations" asChild><a className="hover:text-[#2dd4bf]">Data sources & status</a></Link>
               <a href="tel:112" className="font-semibold text-red-300">Emergency: 112</a></div></div>
         </div>
       </footer>

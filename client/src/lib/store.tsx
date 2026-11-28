@@ -34,7 +34,7 @@ const C = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<State>(() => {
-    try { return { ...INITIAL, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return INITIAL; }
+    try { return { ...INITIAL, ...JSON.parse(localStorage.getItem(KEY) || "{}"), city: DEFAULT_CITY, appointments: [] }; } catch { return INITIAL; }
   });
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* quota */ } }, [s]);
   const value = useMemo<Ctx>(() => ({

@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Bot, Building2, FileText, HeartPulse, Lock, MapPin, Phone, Search, ShieldCheck, Siren, Stethoscope, Sparkles } from "lucide-react";
 import { SPECIALITIES } from "@shared/health";
 import { useStore } from "@/lib/store";
-import { getProviders } from "@/data/providers";
-import { DemoBadge } from "@/components/mg/Layout";
+import { trpc } from "@/lib/trpc";
 
 const fade = (i = 0) => ({ initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { delay: i * 0.07, duration: 0.45 } });
 
@@ -13,7 +12,8 @@ export default function Home() {
   const [q, setQ] = useState("");
   const [, nav] = useLocation();
   const { city } = useStore();
-  const p = getProviders(city);
+  const facets = trpc.directory.facets.useQuery();
+  const n = (k: string) => facets.data?.categories.find((c) => c.k === k)?.n;
   const go = (text: string) => nav(`/assistant?q=${encodeURIComponent(text)}`);
   return (
     <div>
@@ -24,7 +24,7 @@ export default function Home() {
           <div>
             <motion.div {...fade()} className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-[#5eead4]"><Sparkles className="h-3.5 w-3.5" />AI healthcare navigation · built for India</motion.div>
             <motion.h1 {...fade(1)} className="text-4xl font-extrabold leading-[1.08] md:text-6xl">Know where to go <span className="text-[#2dd4bf]">before you go.</span></motion.h1>
-            <motion.p {...fade(2)} className="mt-4 max-w-xl text-lg text-white/75">Describe your symptoms, get cautious guidance and the right speciality, then find doctors and hospitals in <b className="text-white">{city}</b>, with one-tap SOS when it matters.</motion.p>
+            <motion.p {...fade(2)} className="mt-4 max-w-xl text-lg text-white/75">Describe your symptoms, get cautious guidance and the right speciality, then explore real, source-attributed hospitals, clinics, labs and pharmacies in <b className="text-white">{city}</b>, with one-tap SOS when it matters.</motion.p>
             <motion.form {...fade(3)} onSubmit={(e) => { e.preventDefault(); go(q || "I'd like to describe my symptoms"); }} className="mt-7 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-2 shadow-2xl">
               <Search className="ml-2 h-5 w-5 shrink-0 text-slate-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. fever and body ache for 2 days" className="h-11 min-w-0 flex-1 bg-transparent text-slate-900 outline-none placeholder:text-slate-400" aria-label="Describe your symptoms" />
@@ -55,7 +55,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-14">
         <motion.div {...fade()} className="mx-auto max-w-2xl text-center"><h2 className="text-3xl font-bold md:text-4xl">From symptom to next step in minutes</h2><p className="mt-2 text-slate-500">Four connected steps, one calm experience.</p></motion.div>
         <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {[[Bot, "Describe", "Chat naturally. The assistant asks follow-ups and screens for red flags.", "/assistant"], [Stethoscope, "Get guided", "Urgency level, possible explanations and the right speciality.", "/assistant"], [MapPin, "Find care", `Doctors, hospitals, labs & pharmacies in ${city}.`, "/doctors"], [FileText, "Summarise", "A structured summary to share with your doctor.", "/summary"]].map(([I, t, d, h]: any, i) => (
+          {[[Bot, "Describe", "Chat naturally. The assistant asks follow-ups and screens for red flags.", "/assistant"], [Stethoscope, "Get guided", "Urgency level, possible explanations and the right speciality.", "/assistant"], [MapPin, "Find care", `Hospitals, clinics, labs & pharmacies in ${city}, with sources shown.`, "/facilities"], [FileText, "Summarise", "A structured summary to share with your doctor.", "/summary"]].map(([I, t, d, h]: any, i) => (
             <motion.div key={t} {...fade(i)}><Link href={h} className="group block h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg">
               <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-teal-50 text-[#0f9d94] transition group-hover:bg-[#0f9d94] group-hover:text-white"><I className="h-6 w-6" /></div>
               <div className="text-xs font-bold text-[#0f9d94]">STEP {i + 1}</div><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-1 text-sm text-slate-500">{d}</p></Link></motion.div>))}
@@ -64,7 +64,7 @@ export default function Home() {
 
       <section className="bg-slate-50 py-14">
         <div className="mx-auto max-w-7xl px-4">
-          <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-bold md:text-3xl">Browse by speciality in {city}</h2><p className="mt-1 text-sm text-slate-500">{p.doctors.length} demo doctors · {p.facilities.filter((f) => f.kind === "hospital").length} demo hospitals <DemoBadge className="ml-1" /></p></div><Link href="/doctors" className="text-sm font-semibold text-[#0f9d94]">View all doctors →</Link></div>
+          <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-bold md:text-3xl">Live directory · {city}</h2><p className="mt-1 text-sm text-slate-500">{facets.data?.total ? `${n("hospital")} hospitals · ${n("clinic")} clinics · ${n("diagnostic")} diagnostics · ${n("pharmacy")} pharmacies` : "Loading directory…"} · OpenStreetMap contributors, not independently verified</p></div><Link href="/facilities" className="text-sm font-semibold text-[#0f9d94]">Open directory →</Link></div>
           <div className="mt-6 flex flex-wrap gap-2.5">
             {SPECIALITIES.map((s) => <Link key={s} href={`/doctors?speciality=${encodeURIComponent(s)}`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-[#0f9d94] hover:bg-teal-50 hover:text-[#0b1f44]">{s}</Link>)}
           </div>
@@ -79,7 +79,7 @@ export default function Home() {
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-7">
           <ShieldCheck className="h-9 w-9 text-[#0f9d94]" /><h3 className="mt-3 text-xl font-bold">Safe & transparent</h3>
-          <ul className="mt-3 space-y-2 text-sm text-slate-600"><li>• Never diagnoses or prescribes</li><li>• Listings clearly labelled DEMO DATA</li><li>• Health data stays in your browser</li></ul>
+          <ul className="mt-3 space-y-2 text-sm text-slate-600"><li>• Never diagnoses or prescribes</li><li>• Every listing shows its source and verification status</li><li>• No invented doctors, ratings or bookings</li><li>• Health data stays in your browser</li></ul>
           <Link href="/safety" className="mt-4 inline-block text-sm font-semibold text-[#0f9d94]">How MediGuide stays safe →</Link>
         </div>
       </section>

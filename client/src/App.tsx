@@ -10,6 +10,8 @@ import Home from "./pages/Home";
 import Assistant from "./pages/Assistant";
 import Doctors from "./pages/Doctors";
 import Facilities from "./pages/Facilities";
+import DemoDoctors from "./pages/demo/DemoDoctors";
+import DemoFacilities from "./pages/demo/DemoFacilities";
 import Emergency from "./pages/Emergency";
 import Summary from "./pages/Summary";
 import MyHealth from "./pages/MyHealth";
@@ -28,6 +30,8 @@ function Router() {
         <Route path="/my-health" component={MyHealth} />
         <Route path="/safety" component={Safety} />
         <Route path="/integrations" component={Integrations} />
+        <Route path="/demo/doctors" component={DemoDoctors} />
+        <Route path="/demo/facilities" component={DemoFacilities} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

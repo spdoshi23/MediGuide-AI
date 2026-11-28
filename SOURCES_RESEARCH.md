@@ -1,0 +1,7 @@
+# Source research (checked 2026-11-28)
+
+- ABDM HFR (https://facility.abdm.gov.in/, overview https://abdm.gov.in/health-facilities): registry of verified facilities. No public open API/bulk download documented. Server requests got HTTP 403 (CloudFront). ABDM API access = sandbox (https://sandbox.abdm.gov.in) onboarding, client id/secret; helpline 1800-11-4477, abdm@nha.gov.in. NOT scraped. BLOCKED.
+- ABDM HPR (https://hpr.abdm.gov.in, https://abdm.gov.in/healthcare-professionals) / NMR (https://nmr.abdm.gov.in): 403 from server; no public API. BLOCKED.
+- NMC Indian Medical Register (https://www.nmc.org.in/information-desk/indian-medical-register/): web search form; Terms (https://nmc.org.in/terms-of-use) forbid obtaining info through means not intentionally made available. Third-party paid/Apify "NMC APIs" exist but are not NMC-authorised -> not used. Manual link-out only.
+- Karnataka empanelled hospital list https://sast.karnataka.gov.in/sast/arogya/hos.php : scheme-specific, no API/licence. Not integrated.
+- OSM Overpass (https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): ~10,000 req/day, ~1GB/day guideline; heavy backend reliance discouraged -> we cache in DB, refresh <= once per 20h. ODbL attribution required. Test query returned 3566 elements for Bengaluru (hospital ~649+423, clinic ~621+364, pharmacy ~589+398, lab 84, doctors ~96, dentist 185); ~1817 had address, 539 phone, 160 opening_hours.

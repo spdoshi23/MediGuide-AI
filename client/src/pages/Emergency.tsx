@@ -100,7 +100,7 @@ export default function Emergency() {
           </div>
           <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>Looking for the demonstration hospital directory? It contains <b>fictional listings only</b> and must never be used to choose an emergency destination. <Link href="/facilities" className="font-semibold underline">Open demo directory</Link></div>
+            <div>The care directory lists community-sourced, <b>unverified</b> facilities. It has no live bed or emergency-service data and must not be used to choose an emergency destination. <Link href="/facilities" className="font-semibold underline">Open care directory</Link></div>
           </div>
         </section>
 
