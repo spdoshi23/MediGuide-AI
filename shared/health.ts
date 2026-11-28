@@ -37,3 +37,22 @@ const EMERGENCY_PATTERNS: RegExp[] = [
 export function detectEmergency(text: string): boolean {
   return EMERGENCY_PATTERNS.some((r) => r.test(text));
 }
+
+/** Plain-language descriptions of what each speciality generally covers. Guidance only: not a referral or a named doctor. */
+export const SPECIALITY_INFO: Record<string, string> = {
+  "General Physician": "Assesses common or unclear problems, coordinates tests and refers to specialists when needed.",
+  Cardiology: "Heart and blood-vessel problems such as chest discomfort, palpitations or blood pressure concerns.",
+  Dermatology: "Skin, hair and nail conditions such as rashes, acne or persistent itching.",
+  Orthopaedics: "Bones, joints, muscles and spine, such as injuries, joint pain or back pain.",
+  Neurology: "Brain and nerve problems such as recurring headaches, numbness, dizziness or seizures.",
+  Gastroenterology: "Digestive system problems such as stomach pain, acidity, vomiting or bowel changes.",
+  ENT: "Ear, nose and throat problems such as ear pain, sinus trouble or a persistent sore throat.",
+  Paediatrics: "Health care for infants, children and adolescents.",
+  Gynaecology: "Women's reproductive health, including menstrual, pelvic and pregnancy-related concerns.",
+  Pulmonology: "Lung and breathing problems such as long-standing cough or wheeze.",
+  Psychiatry: "Mental health concerns such as low mood, anxiety or sleep problems.",
+  Ophthalmology: "Eye problems such as vision changes, redness or eye pain.",
+  Endocrinology: "Hormone and metabolic conditions such as diabetes or thyroid concerns.",
+  Urology: "Urinary tract and male reproductive system problems.",
+  Dentistry: "Teeth, gums and mouth problems such as toothache or gum bleeding.",
+};

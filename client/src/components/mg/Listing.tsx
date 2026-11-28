@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { BadgeCheck, CircleHelp, Clock, ExternalLink, Flag, Globe, Heart, MapPin, Phone, ShieldAlert } from "lucide-react";
+import { BadgeCheck, CircleHelp, Clock, ExternalLink, Flag, Globe, Heart, MapPin, Navigation, Phone, ShieldAlert } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
@@ -23,6 +23,23 @@ export function VerificationBadge({ status }: { status: string }) {
   return <span className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-800"><ShieldAlert className="h-3 w-3" />Source-listed, not independently verified</span>;
 }
 
+export function validCoords(f: { lat: number; lng: number }) {
+  return Number.isFinite(f.lat) && Number.isFinite(f.lng) && Math.abs(f.lat) <= 90 && Math.abs(f.lng) <= 180 && !(f.lat === 0 && f.lng === 0);
+}
+export function directionsUrl(f: { lat: number; lng: number }) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`;
+}
+export function DirectionsLink({ f }: { f: Facility }) {
+  if (!validCoords(f)) return <div className="text-[11px] text-slate-500">No valid coordinates in source, so no directions are offered.</div>;
+  return (
+    <div>
+      <a href={directionsUrl(f)} target="_blank" rel="noopener noreferrer" data-testid="directions-link" className="inline-flex items-center gap-1.5 rounded-lg border border-[#0f9d94] px-3 py-1.5 text-sm font-semibold text-[#0b1f44] hover:bg-teal-50">
+        <Navigation className="h-4 w-4 text-[#0f9d94]" />Directions via Google Maps<ExternalLink className="h-3 w-3" />
+      </a>
+      <p className="mt-1 text-[11px] leading-snug text-slate-500">Opens Google Maps, an external service, in a new tab. MediGuide has not independently verified this facility, its current status, or whether it can provide the care you need. Not for emergencies: call 112.</p>
+    </div>
+  );
+}
 export const NA = <span className="italic text-slate-400">Not available in source</span>;
 
 export function osmUrl(f: { sourceRef: string }) {
@@ -52,6 +69,7 @@ export function FacilityCard({ f, onOpen }: { f: Facility; onOpen: () => void })
         </div>
       </div>
       <Button variant="outline" size="sm" className="mt-3" onClick={onOpen}>Details & report</Button>
+      <div className="mt-3"><DirectionsLink f={f} /></div>
     </div>
   );
 }
@@ -104,6 +122,7 @@ export function FacilityDialog({ f, onClose }: { f: Facility | null; onClose: ()
               <div className="mt-1">Doctors, availability, ratings, fees, beds and appointment booking: <b>not available</b>. This listing does not show which doctors work here.</div>
             </div>
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900"><b>Not for emergencies.</b> We cannot confirm this place is open or can treat emergencies. Call <a href="tel:112" className="font-bold underline">112</a>. Phone the facility to confirm before travelling.</div>
+            <DirectionsLink f={f} />
             {reporting ? <ReportForm id={f.id} onDone={() => setReporting(false)} /> : <Button variant="outline" onClick={() => setReporting(true)}><Flag className="mr-2 h-4 w-4" />Report incorrect listing</Button>}
           </div>
         </>)}

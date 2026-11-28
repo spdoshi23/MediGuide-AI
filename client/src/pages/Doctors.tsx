@@ -1,5 +1,6 @@
 import { Link, useSearch } from "wouter";
 import { AlertTriangle, BadgeCheck, ExternalLink, Lock, SearchX, Stethoscope } from "lucide-react";
+import { SPECIALITY_INFO } from "@shared/health";
 import { PageHeader } from "@/components/mg/Layout";
 
 const ext = "inline-flex items-center gap-1 font-semibold text-[#0f9d94] underline";
@@ -9,7 +10,7 @@ export default function Doctors() {
     <div>
       <PageHeader eyebrow="Doctor listings: not connected" title="Find a doctor safely" desc="MediGuide AI does not list doctors yet, because no authorised, accessible doctor registry or booking source is connected." />
       <div className="mx-auto max-w-4xl space-y-4 px-4 py-8">
-        {spec && <div className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900"><Stethoscope className="mr-1 inline h-4 w-4" />The assistant suggested the speciality <b>{spec}</b>. This is guidance, not a diagnosis. A general physician can also refer you.</div>}
+        {spec && <div className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900"><Stethoscope className="mr-1 inline h-4 w-4" />The assistant suggested the speciality <b>{spec}</b>: {SPECIALITY_INFO[spec] ?? "a speciality that may be relevant."} This is guidance, not a diagnosis or a referral. A general physician can also refer you. <b>MediGuide cannot recommend or book a specific doctor yet.</b> Use the official registers below, then <Link href={`/facilities?q=${encodeURIComponent(spec)}`} className="font-semibold underline">search facilities mentioning {spec}</Link> (a facility listing does not prove a doctor works there).</div>}
         <div className="rounded-2xl border bg-white p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold"><SearchX className="h-5 w-5 text-[#0f9d94]" />Why there are no doctor profiles here</h2>
           <p className="mt-2 text-sm text-slate-600">India's National Medical Register (NMR) and the ABDM Healthcare Professionals Registry have no public API or bulk download, and the National Medical Commission's terms prohibit obtaining register data by means it has not made available. Unofficial "NMC APIs" sold by third parties are not authorised, so we do not use them. Rather than invent or scrape profiles, we show none. We never show ratings, fees, availability or "book now" for doctors.</p>

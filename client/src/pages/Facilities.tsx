@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Building2, FlaskConical, ListIcon, LocateFixed, MapIcon, Pill, Search, Stethoscope, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MapView } from "@/components/Map";
@@ -47,8 +47,9 @@ function LiveMap({ items, onPick }: { items: Facility[]; onPick: (f: Facility) =
 
 export default function Facilities() {
   const [cat, setCat] = useState<Cat>("hospital");
-  const [q, setQ] = useState("");
-  const [dq, setDq] = useState("");
+  const initialQ = new URLSearchParams(useSearch()).get("q") ?? "";
+  const [q, setQ] = useState(initialQ);
+  const [dq, setDq] = useState(initialQ);
   const [locality, setLocality] = useState("");
   const [speciality, setSpeciality] = useState("");
   const [hasPhone, setHasPhone] = useState(false);

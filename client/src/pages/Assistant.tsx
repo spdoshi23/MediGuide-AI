@@ -1,3 +1,4 @@
+import { SPECIALITY_INFO } from "@shared/health";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -32,14 +33,20 @@ export function GuidancePanel({ g, compact = false }: { g: Guidance; compact?: b
           <a href="tel:112" className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-white py-2.5 font-bold text-red-600"><Phone className="h-4 w-4" /> Call 112 now</a>
         )}
       </div>
-      {g.specialities.length > 0 && (
+      {g.urgency === "emergency" && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900" data-testid="emergency-no-doctor-search">Do not search for a doctor now. Call <a href="tel:112" className="font-bold underline">112</a> immediately or ask someone nearby to. MediGuide cannot verify nearby hospitals.</div>
+      )}
+      {g.urgency !== "emergency" && g.specialities.length > 0 && (
         <Section title="Suggested speciality">
-          <div className="flex flex-wrap gap-2">
+          <div className="space-y-2" data-testid="suggested-speciality">
             {g.specialities.map((s) => (
-              <Link key={s} href={`/doctors?speciality=${encodeURIComponent(s)}`} asChild>
-                <a className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 text-sm font-medium text-teal-800 ring-1 ring-teal-200 hover:bg-teal-100"><Stethoscope className="h-3.5 w-3.5" />{s}<ArrowRight className="h-3 w-3" /></a>
-              </Link>
+              <div key={s} className="rounded-xl bg-teal-50 p-3 ring-1 ring-teal-200">
+                <div className="flex items-center gap-1.5 font-semibold text-teal-900"><Stethoscope className="h-4 w-4" />{s}</div>
+                <p className="mt-1 text-sm text-slate-700">{SPECIALITY_INFO[s] ?? "A speciality that may be relevant to what you described."}</p>
+                <Link href={`/doctors?speciality=${encodeURIComponent(s)}`} asChild><a className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#0f9d94] underline">Search {s} <ArrowRight className="h-3 w-3" /></a></Link>
+              </div>
             ))}
+            <p className="text-xs text-slate-600">This is speciality guidance, not a diagnosis or a referral. MediGuide cannot recommend or book a specific doctor yet, because no authorised doctor source is connected. <Link href="/doctors" className="underline">Verify a doctor yourself</Link> on the official registers.</p>
           </div>
         </Section>
       )}
@@ -174,7 +181,7 @@ export default function Assistant() {
             )}
             {guidance && messages.length > 0 && (
               <div className="mt-5 grid gap-2">
-                {guidance.specialities[0] && <Button onClick={() => nav(`/doctors?speciality=${encodeURIComponent(guidance.specialities[0])}`)} className="bg-[#0b1f44] hover:bg-[#12356f]"><Stethoscope className="mr-2 h-4 w-4" />How to find a {guidance.specialities[0]} doctor safely</Button>}
+                {guidance.urgency !== "emergency" && guidance.specialities[0] && <Button onClick={() => nav(`/doctors?speciality=${encodeURIComponent(guidance.specialities[0])}`)} className="bg-[#0b1f44] hover:bg-[#12356f]"><Stethoscope className="mr-2 h-4 w-4" />Search {guidance.specialities[0]} (verify a doctor)</Button>}
                 <Button variant="outline" onClick={() => nav("/summary")}><FileText className="mr-2 h-4 w-4" />Generate health summary</Button>
                 <Button variant="outline" onClick={() => nav("/emergency")}><Siren className="mr-2 h-4 w-4" />Emergency help (112)</Button>
               </div>
