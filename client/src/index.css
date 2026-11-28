@@ -175,3 +175,36 @@
     }
   }
 }
+/* MediGuide brand theme: white, navy, teal */
+:root {
+  --navy: #0b1f44;
+  --teal: #0f9d94;
+  --primary: #0b1f44;
+  --primary-foreground: #ffffff;
+  --foreground: #0b1f44;
+  --card-foreground: #0b1f44;
+  --secondary: #f1f6f9;
+  --secondary-foreground: #0b1f44;
+  --muted: #f1f6f9;
+  --muted-foreground: #5b6b86;
+  --accent: #e6f6f4;
+  --accent-foreground: #0b6b65;
+  --border: #e1e8f0;
+  --input: #d5dfea;
+  --ring: #0f9d94;
+  --radius: 0.85rem;
+}
+html { font-family: "Inter", system-ui, sans-serif; scroll-behavior: smooth; }
+h1, h2, h3, h4, .font-display { font-family: "Sora", "Inter", sans-serif; letter-spacing: -0.02em; }
+.bg-grid { background-image: radial-gradient(circle at 1px 1px, rgba(15,157,148,.18) 1px, transparent 0); background-size: 22px 22px; }
+.glass { background: rgba(255,255,255,.82); backdrop-filter: blur(14px); }
+@keyframes sos-pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.55);} 70% { box-shadow: 0 0 0 16px rgba(220,38,38,0);} 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0);} }
+.sos-pulse { animation: sos-pulse 2s infinite; }
+@keyframes typing { 0%,80%,100% { opacity:.25; transform: translateY(0);} 40% { opacity:1; transform: translateY(-3px);} }
+.dot { animation: typing 1.2s infinite; } .dot:nth-child(2){animation-delay:.15s} .dot:nth-child(3){animation-delay:.3s}
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print { display: none !important; }
+}

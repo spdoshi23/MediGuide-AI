@@ -4,45 +4,49 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { StoreProvider } from "./lib/store";
+import Layout from "./components/mg/Layout";
 import Home from "./pages/Home";
-
-// NOTE: About pages
-// - When the app has many pages, lazy-load them instead of importing each one above:
-//   `const Foo = lazy(() => import("./pages/Foo"))`, and wrap `<Switch>` in `<Suspense>`
-// - A page imported above is fetched on every load, and Preview requests each source file
-//   separately, so the number of requests grows with the number of pages
+import Assistant from "./pages/Assistant";
+import Doctors from "./pages/Doctors";
+import Facilities from "./pages/Facilities";
+import Emergency from "./pages/Emergency";
+import Summary from "./pages/Summary";
+import MyHealth from "./pages/MyHealth";
+import { Safety, Integrations } from "./pages/Info";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/assistant" component={Assistant} />
+        <Route path="/doctors" component={Doctors} />
+        <Route path="/facilities" component={Facilities} />
+        <Route path="/emergency" component={Emergency} />
+        <Route path="/summary" component={Summary} />
+        <Route path="/my-health" component={MyHealth} />
+        <Route path="/safety" component={Safety} />
+        <Route path="/integrations" component={Integrations} />
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
-
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
-          <Router />
+          <StoreProvider>
+            <Router />
+          </StoreProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
 }
-
 export default App;
