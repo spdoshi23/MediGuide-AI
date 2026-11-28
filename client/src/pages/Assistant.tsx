@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/mg/Layout";
 import { profileContext, URGENCY_META, useStore, type UiMsg } from "@/lib/store";
 import { detectEmergency, type Guidance } from "@shared/health";
 import { Button } from "@/components/ui/button";
+import { doctorSearchUrl } from "@/components/mg/Listing";
 import { toast } from "sonner";
 
 const STARTERS = [
@@ -43,9 +44,11 @@ export function GuidancePanel({ g, compact = false }: { g: Guidance; compact?: b
               <div key={s} className="rounded-xl bg-teal-50 p-3 ring-1 ring-teal-200">
                 <div className="flex items-center gap-1.5 font-semibold text-teal-900"><Stethoscope className="h-4 w-4" />{s}</div>
                 <p className="mt-1 text-sm text-slate-700">{SPECIALITY_INFO[s] ?? "A speciality that may be relevant to what you described."}</p>
-                <Link href={`/doctors?speciality=${encodeURIComponent(s)}`} asChild><a className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#0f9d94] underline">Search {s} <ArrowRight className="h-3 w-3" /></a></Link>
+                <a href={doctorSearchUrl(s)} target="_blank" rel="noopener noreferrer" data-testid="doctor-search-link" className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0b1f44] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#12356f]"><Stethoscope className="h-4 w-4" />Find {s} doctors in Bengaluru (Google Maps)<ArrowRight className="h-3 w-3" /></a>
+                <Link href={`/doctors?speciality=${encodeURIComponent(s)}`} asChild><a className="mt-1.5 inline-block text-xs font-semibold text-[#0f9d94] underline">How to verify a {s} doctor</a></Link>
               </div>
             ))}
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900" data-testid="google-disclaimer">The button opens Google Maps in a new tab. <b>Google supplies those results; MediGuide has not verified those doctors, their qualifications, clinic affiliations or availability.</b> Check registration yourself on the <a className="underline" target="_blank" rel="noopener noreferrer" href="https://www.nmc.org.in/information-desk/indian-medical-register/">NMC Indian Medical Register</a> or <a className="underline" target="_blank" rel="noopener noreferrer" href="https://nmr.abdm.gov.in/">ABDM NMR</a>.</div>
             <p className="text-xs text-slate-600">This is speciality guidance, not a diagnosis or a referral. MediGuide cannot recommend or book a specific doctor yet, because no authorised doctor source is connected. <Link href="/doctors" className="underline">Verify a doctor yourself</Link> on the official registers.</p>
           </div>
         </Section>
@@ -117,7 +120,7 @@ export default function Assistant() {
   return (
     <div>
       <PageHeader eyebrow="Conversational AI · guidance, not diagnosis" title="Describe how you feel" desc="I'll ask a few follow-up questions, flag warning signs and point you to the right speciality." />
-      <div className="mx-auto grid max-w-7xl gap-5 px-4 py-6 lg:grid-cols-[1fr_380px]">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex h-[calc(100vh-190px)] min-h-[520px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {emergency && (
             <div className="flex flex-wrap items-center justify-between gap-2 bg-red-600 px-4 py-3 text-white">
@@ -181,7 +184,7 @@ export default function Assistant() {
             )}
             {guidance && messages.length > 0 && (
               <div className="mt-5 grid gap-2">
-                {guidance.urgency !== "emergency" && guidance.specialities[0] && <Button onClick={() => nav(`/doctors?speciality=${encodeURIComponent(guidance.specialities[0])}`)} className="bg-[#0b1f44] hover:bg-[#12356f]"><Stethoscope className="mr-2 h-4 w-4" />Search {guidance.specialities[0]} (verify a doctor)</Button>}
+                {guidance.urgency !== "emergency" && guidance.specialities[0] && <Button asChild className="bg-[#0b1f44] hover:bg-[#12356f]"><a href={doctorSearchUrl(guidance.specialities[0])} target="_blank" rel="noopener noreferrer"><Stethoscope className="mr-2 h-4 w-4" />Find {guidance.specialities[0]} doctors in Bengaluru</a></Button>}
                 <Button variant="outline" onClick={() => nav("/summary")}><FileText className="mr-2 h-4 w-4" />Generate health summary</Button>
                 <Button variant="outline" onClick={() => nav("/emergency")}><Siren className="mr-2 h-4 w-4" />Emergency help (112)</Button>
               </div>

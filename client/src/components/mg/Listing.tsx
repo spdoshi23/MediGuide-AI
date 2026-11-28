@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { useStore } from "@/lib/store";
+import { validCoords, directionsUrl, searchUrl, doctorSearchUrl, mapsLinkFor } from "@/lib/maps";
 import { toast } from "sonner";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../server/routers";
@@ -23,20 +24,17 @@ export function VerificationBadge({ status }: { status: string }) {
   return <span className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-800"><ShieldAlert className="h-3 w-3" />Source-listed, not independently verified</span>;
 }
 
-export function validCoords(f: { lat: number; lng: number }) {
-  return Number.isFinite(f.lat) && Number.isFinite(f.lng) && Math.abs(f.lat) <= 90 && Math.abs(f.lng) <= 180 && !(f.lat === 0 && f.lng === 0);
-}
-export function directionsUrl(f: { lat: number; lng: number }) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`;
-}
+export { validCoords, directionsUrl, searchUrl, doctorSearchUrl, mapsLinkFor };
 export function DirectionsLink({ f }: { f: Facility }) {
-  if (!validCoords(f)) return <div className="text-[11px] text-slate-500">No valid coordinates in source, so no directions are offered.</div>;
+  const m = mapsLinkFor(f);
+  if (m.kind === "none") return null;
+  const dir = m.kind === "directions";
   return (
     <div>
-      <a href={directionsUrl(f)} target="_blank" rel="noopener noreferrer" data-testid="directions-link" className="inline-flex items-center gap-1.5 rounded-lg border border-[#0f9d94] px-3 py-1.5 text-sm font-semibold text-[#0b1f44] hover:bg-teal-50">
-        <Navigation className="h-4 w-4 text-[#0f9d94]" />Directions via Google Maps<ExternalLink className="h-3 w-3" />
+      <a href={m.href} target="_blank" rel="noopener noreferrer" data-testid={dir ? "directions-link" : "search-link"} className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold ${dir ? "bg-[#0f9d94] text-white hover:bg-[#0c857d]" : "border border-slate-300 text-[#0b1f44] hover:bg-slate-50"}`}>
+        <Navigation className="h-4 w-4" />{dir ? "Directions via Google Maps" : "Find on Google Maps"}<ExternalLink className="h-3 w-3" />
       </a>
-      <p className="mt-1 text-[11px] leading-snug text-slate-500">Opens Google Maps, an external service, in a new tab. MediGuide has not independently verified this facility, its current status, or whether it can provide the care you need. Not for emergencies: call 112.</p>
+      <p className="mt-1 text-[11px] leading-snug text-slate-500">{dir ? "Opens Google Maps (external) with this listing's exact coordinates." : "No coordinates in the source, so this is a Google Maps search by name and city, not a verified location."} MediGuide has not independently verified this facility, its current status, or whether it can provide the care you need. Not for emergencies: call 112.</p>
     </div>
   );
 }
@@ -68,8 +66,8 @@ export function FacilityCard({ f, onOpen }: { f: Facility; onOpen: () => void })
           Source: OpenStreetMap contributors (ODbL). Last edited in source: {fmtDate(f.sourceUpdatedAt) ?? "unknown"}. Fetched {fmtDate(f.fetchedAt)}. Last verified by MediGuide: <b>never</b>.
         </div>
       </div>
-      <Button variant="outline" size="sm" className="mt-3" onClick={onOpen}>Details & report</Button>
       <div className="mt-3"><DirectionsLink f={f} /></div>
+      <Button variant="outline" size="sm" className="mt-2" onClick={onOpen}>Details & report</Button>
     </div>
   );
 }
