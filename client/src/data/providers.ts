@@ -66,7 +66,7 @@ export function getProviders(cityName: string) {
     const a = city.areas[i % city.areas.length];
     const name = uniq(() => `${pick(HOSP_A)} ${pick(HOSP_B)}`);
     const specs = [...SPECIALITIES].filter(() => r() > 0.4);
-    facilities.push({ id: `${city.name}-h${i}`, kind: "hospital", name, area: a.name, city: city.name, lat: jitter(a.lat), lng: jitter(a.lng), rating: +(3.8 + r() * 1.1).toFixed(1), reviews: 120 + Math.floor(r() * 2400), phone: `+91 00000 ${10000 + Math.floor(r() * 89999)}`, address: `${10 + Math.floor(r() * 400)}, Main Road, ${a.name}, ${city.name}`, open24x7: true, emergency: i % 4 !== 3, beds: 60 + Math.floor(r() * 450), specialities: specs.length ? specs : ["General Physician"], services: ["24x7 Emergency", "ICU", "Pharmacy", "Ambulance (demo)", "Pathology", "Radiology"].filter(() => r() > 0.25), demo: true });
+    facilities.push({ id: `${city.name}-h${i}`, kind: "hospital", name, area: a.name, city: city.name, lat: jitter(a.lat), lng: jitter(a.lng), rating: +(3.8 + r() * 1.1).toFixed(1), reviews: 120 + Math.floor(r() * 2400), phone: `+91 00000 ${10000 + Math.floor(r() * 89999)}`, address: `${10 + Math.floor(r() * 400)}, Main Road, ${a.name}, ${city.name}`, open24x7: i % 2 === 0, beds: 60 + Math.floor(r() * 450), specialities: specs.length ? specs : ["General Physician"], services: ["ICU", "Pharmacy", "Pathology", "Radiology"].filter(() => r() > 0.25), demo: true });
   }
   for (let i = 0; i < nD; i++) {
     const a = city.areas[(i * 3 + 1) % city.areas.length];

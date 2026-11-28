@@ -176,7 +176,7 @@ export default function Assistant() {
               <div className="mt-5 grid gap-2">
                 {guidance.specialities[0] && <Button onClick={() => nav(`/doctors?speciality=${encodeURIComponent(guidance.specialities[0])}`)} className="bg-[#0b1f44] hover:bg-[#12356f]"><Stethoscope className="mr-2 h-4 w-4" />Find {guidance.specialities[0]} doctors</Button>}
                 <Button variant="outline" onClick={() => nav("/summary")}><FileText className="mr-2 h-4 w-4" />Generate health summary</Button>
-                <Button variant="outline" onClick={() => nav("/emergency")}><Building2 className="mr-2 h-4 w-4" />Emergency & hospitals</Button>
+                <Button variant="outline" onClick={() => nav("/emergency")}><Siren className="mr-2 h-4 w-4" />Emergency help (112)</Button>
               </div>
             )}
           </div>

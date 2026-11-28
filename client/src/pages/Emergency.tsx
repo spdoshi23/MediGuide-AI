@@ -1,13 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
-import { AlertTriangle, Copy, Info, LocateFixed, MessageCircle, Navigation, Phone, Share2, Siren, HeartPulse } from "lucide-react";
+import { AlertTriangle, Copy, ExternalLink, Info, LocateFixed, MessageCircle, Phone, Share2, Siren, HeartPulse } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { CITIES, getProviders, haversine, type Facility } from "@/data/providers";
 import { useStore } from "@/lib/store";
-import { DemoBadge } from "@/components/mg/Layout";
-import { ProviderMap, Stars } from "@/pages/Doctors";
-import { FacilityDialog, dirLink } from "@/pages/Facilities";
 import { toast } from "sonner";
 
 const HELPLINES = [
@@ -30,13 +26,9 @@ const FIRST_AID: { t: string; steps: string[] }[] = [
 ];
 
 export default function Emergency() {
-  const { city, profile } = useStore();
-  const c = CITIES.find((x) => x.name === city) ?? CITIES[0];
+  const { profile } = useStore();
   const [loc, setLoc] = useState<{ lat: number; lng: number; acc?: number } | null>(null);
   const [locating, setLocating] = useState(false);
-  const [open, setOpen] = useState<Facility | null>(null);
-  const origin = loc ?? c;
-  const hospitals = useMemo(() => getProviders(city).facilities.filter((f) => f.kind === "hospital" && f.emergency).map((f) => ({ ...f, distanceKm: haversine(origin, f) })).sort((a, b) => a.distanceKm - b.distanceKm), [city, origin.lat, origin.lng]);
   const link = loc ? `https://maps.google.com/?q=${loc.lat},${loc.lng}` : "";
   const msg = `EMERGENCY: I need help. My location: ${link}`;
 
@@ -44,7 +36,7 @@ export default function Emergency() {
     if (!navigator.geolocation) return toast.error("Location is not supported on this device");
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLoc({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); setLocating(false); toast.success("Location found. Distances updated."); },
+      (p) => { setLoc({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); setLocating(false); toast.success("Location found"); },
       () => { setLocating(false); toast.error("Could not get location. Allow permission or use the city centre."); },
       { enableHighAccuracy: true, timeout: 10000 });
   };
@@ -60,7 +52,7 @@ export default function Emergency() {
             <h1 className="text-3xl font-extrabold md:text-5xl">In danger or a medical emergency?</h1>
             <p className="mt-3 max-w-xl text-red-50">Call <b>112</b> now. It connects you to India's emergency response services. Don't wait for chat advice.</p>
             <a href="tel:112" className="sos-pulse mt-6 flex w-full max-w-md items-center justify-center gap-3 rounded-2xl bg-white py-5 font-display text-2xl font-extrabold text-red-600 shadow-2xl hover:bg-red-50"><Phone className="h-7 w-7" /> Call 112 now</a>
-            <p className="mt-3 flex max-w-md items-start gap-2 text-xs text-red-100"><Info className="mt-0.5 h-4 w-4 shrink-0" />This button opens your phone dialler with 112. MediGuide AI does <b>not</b> dispatch ambulances or track vehicles; that needs a live integration with emergency services.</p>
+            <p className="mt-3 flex max-w-md items-start gap-2 text-xs text-red-100"><Info className="mt-0.5 h-4 w-4 shrink-0" /><span>This button opens your phone dialler with 112. MediGuide AI does <b>not</b> dispatch ambulances or track vehicles; that needs a live integration with emergency services.</span></p>
           </div>
           <div className="rounded-2xl bg-white/10 p-5 backdrop-blur">
             <h2 className="text-lg font-bold">Share your location</h2>
@@ -93,24 +85,22 @@ export default function Emergency() {
           </div>
         </section>
 
-        <section>
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-            <div><h2 className="text-xl font-bold">Emergency hospitals in {city} <DemoBadge className="ml-1 align-middle" /></h2>
-              <p className="text-sm text-slate-500">Fictional demo hospitals with emergency departments, sorted by distance from {loc ? "your location" : `${city} centre`}.</p></div>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-            <div className="space-y-3">
-              {hospitals.slice(0, 5).map((h) => (
-                <div key={h.id} className="rounded-xl border bg-white p-4 shadow-sm">
-                  <div className="flex items-start justify-between gap-2">
-                    <div><button className="text-left font-display font-bold hover:text-[#0f9d94]" onClick={() => setOpen(h)}>{h.name}</button><div className="text-xs text-slate-500">{h.area} · {h.distanceKm!.toFixed(1)} km · {h.beds} beds</div><div className="mt-1"><Stars r={h.rating} n={h.reviews} /></div></div>
-                    <DemoBadge />
-                  </div>
-                  <div className="mt-3 flex gap-2"><Button size="sm" asChild className="bg-red-600 hover:bg-red-700"><a href={dirLink(h)} target="_blank" rel="noreferrer"><Navigation className="mr-1 h-3.5 w-3.5" />Directions</a></Button><Button size="sm" variant="outline" onClick={() => setOpen(h)}>Details</Button></div>
-                </div>))}
-              <Link href="/facilities" className="inline-block text-sm font-semibold text-[#0f9d94] underline">Browse all hospitals →</Link>
+        <section aria-labelledby="find-care">
+          <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-6">
+            <h2 id="find-care" className="flex items-center gap-2 text-xl font-bold text-red-900"><AlertTriangle className="h-5 w-5" />Finding emergency care near you</h2>
+            <p className="mt-2 max-w-3xl text-red-950">
+              <b>MediGuide AI cannot verify nearby hospitals or whether they are open, equipped or accepting patients.</b> It has no live connection to a verified emergency-facility source, so it does not recommend a hospital here.
+            </p>
+            <p className="mt-2 max-w-3xl text-red-950"><b>Call 112</b> and tell the operator where you are. They can send help or direct you to appropriate care. If someone else can help, ask them to call while you stay with the patient.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href="tel:112" className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-bold text-white hover:bg-red-700"><Phone className="h-4 w-4" />Call 112</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=emergency+hospital" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-red-300 bg-white px-5 py-3 font-semibold text-red-800 hover:bg-red-100"><ExternalLink className="h-4 w-4" />Search Google Maps (external, unverified)</a>
             </div>
-            <ProviderMap items={hospitals.slice(0, 8)} onPick={(p) => setOpen(p as Facility)} height="h-[420px]" />
+            <p className="mt-2 text-xs text-red-900/80">The Google Maps link opens a general search run by Google. MediGuide AI has not checked its results. Prefer calling 112 first.</p>
+          </div>
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>Looking for the demonstration hospital directory? It contains <b>fictional listings only</b> and must never be used to choose an emergency destination. <Link href="/facilities" className="font-semibold underline">Open demo directory</Link></div>
           </div>
         </section>
 
@@ -135,7 +125,6 @@ export default function Emergency() {
           </div>
         </section>
       </div>
-      <FacilityDialog f={open} onClose={() => setOpen(null)} />
     </div>
   );
 }

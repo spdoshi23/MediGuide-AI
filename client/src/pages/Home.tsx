@@ -74,7 +74,7 @@ export default function Home() {
       <section className="mx-auto grid max-w-7xl gap-5 px-4 py-14 lg:grid-cols-3">
         <div className="rounded-3xl bg-gradient-to-br from-red-600 to-red-800 p-7 text-white lg:col-span-2">
           <Siren className="h-9 w-9" /><h3 className="mt-3 text-2xl font-bold">Emergency SOS, always one tap away</h3>
-          <p className="mt-2 max-w-lg text-red-50">Direct 112 calling, shareable location, nearby emergency hospitals and a first-aid checklist. Honest by design: no fake ambulance tracking.</p>
+          <p className="mt-2 max-w-lg text-red-50">Direct 112 calling, shareable location and a first-aid checklist. Honest by design: we do not recommend unverified hospitals and there is no fake ambulance tracking.</p>
           <div className="mt-5 flex flex-wrap gap-3"><a href="tel:112" className="rounded-xl bg-white px-5 py-3 font-bold text-red-600">Call 112</a><Link href="/emergency" className="rounded-xl border border-white/40 px-5 py-3 font-semibold hover:bg-white/10">Open SOS centre</Link></div>
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-7">
